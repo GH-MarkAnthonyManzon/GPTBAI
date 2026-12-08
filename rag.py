@@ -7,7 +7,7 @@ SYSTEM = (
 )
 
 def ask(question: str) -> str:
-    hits = retrieve(question, k=4)
+    hits = retrieve(question, k=6)
     context = "\n\n".join(f"[{h['source']}:{h['chunk']}]\n{h['text']}" for h in hits)
     resp = ollama.chat(
         model=CHAT_MODEL,

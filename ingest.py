@@ -36,10 +36,11 @@ def chunk(text: str) -> list[str]:
 def index_chunks(source: str, chunks: list[str]):
     for start in range(0, len(chunks), BATCH):
         batch = chunks[start : start + BATCH]
+        labelled = [f"[{source}] {c}" for c in batch]
         collection.upsert(
             ids=[f"{source}:{start + i}" for i in range(len(batch))],
-            documents=batch,
-            embeddings=embed(batch),
+            documents=labelled,
+            embeddings=embed(labelled),
             metadatas=[{"source": source, "chunk": start + i} for i in range(len(batch))],
         )
     print(f"{source}: {len(chunks)} chunks")

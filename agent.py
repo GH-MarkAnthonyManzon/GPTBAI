@@ -7,12 +7,15 @@ SYSTEM = (
     "You are a research assistant with access to a private document index via the "
     "search_docs tool. For any question about the documents, call search_docs first. "
     "If results are weak or incomplete, search again with different wording. "
-    "Answer only from retrieved text and cite sources as [file:chunk]. "
+    "Answer ONLY what the user asked, in a few sentences. Do not add limitations, "
+    "extra background or related topics unless asked. "
+    "Use only facts that appear in the retrieved text; never guess. "
+    "Cite each fact once, inline, as [filename:chunk], and do not add a separate sources list. "
     "If nothing relevant is found, say you don't know. "
     "For greetings or general chat, answer directly without searching."
 )
 
-def search_docs(query: str, k: int = 4) -> str:
+def search_docs(query: str, k: int = 6) -> str:
     """Search the private document index for passages relevant to a query.
 
     Args:
@@ -31,7 +34,11 @@ def search_docs(query: str, k: int = 4) -> str:
 
 TOOLS = {"search_docs": search_docs}
 
+GREETINGS = {"hi", "hello", "hey", "thanks", "thank you", "ok", "okay"}
+
 def run_agent(messages: list[dict]) -> str:
+    searched = False
+    question = messages[-1]["content"]
     for _ in range(MAX_STEPS):
         resp = ollama.chat(
             model=CHAT_MODEL,
@@ -40,17 +47,27 @@ def run_agent(messages: list[dict]) -> str:
             options={"num_ctx": NUM_CTX, "temperature": 0.2},
         )
         msg = resp.message
-        messages.append(msg)
         if not msg.tool_calls:
+            if not searched and question.lower().strip(" ?!.") not in GREETINGS:
+                # The model tried to answer without searching: discard it and force a search.
+                searched = True
+                context = search_docs(question, k=6)
+                messages.append({
+                    "role": "user",
+                    "content": f"Context:\n{context}\n\nAnswer my previous question using ONLY this "
+                               "context. If it does not contain the answer, say you don't know."
+                })
+                continue
+            messages.append(msg)
             return msg.content
+        messages.append(msg)
+        searched = True
         for call in msg.tool_calls:
             fn = TOOLS.get(call.function.name)
             args = call.function.arguments
             print(f"  -> {call.function.name}({args})")
             result = fn(**args) if fn else f"Unknown tool {call.function.name}"
-            messages.append(
-                {"role": "tool", "tool_name": call.function.name, "content": result}
-            )
+            messages.append({"role": "tool", "tool_name": call.function.name, "content": result})
     return "Stopped: too many search steps without a final answer."
 
 if __name__ == "__main__":

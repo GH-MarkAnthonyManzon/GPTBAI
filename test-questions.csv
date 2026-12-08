@@ -1,0 +1,23 @@
+question,expected_source
+Who are the members of Group 2 and what are their roles?,g2-project-overview.md
+What is Eventer and what problem does it solve?,act2-blueprint-part01-02-postgresql-setup-and-proposal.md
+What are the business rules of the High School Event Management System?,act2-blueprint-part03-04-requirements-and-business-rules.md
+What tables are in the Eventer database and what are their primary keys?,code-database-schema.md
+How does Eventer prevent a venue from being double-booked?,code-backend-modules.md
+What privileges does the event_app database account have?,code-database-schema.md
+What is the difference between event_owner and event_app?,act3-progress-documentation.md
+What can a Super Admin do that an Event Organizer cannot?,code-security-and-roles.md
+Why are user accounts deactivated instead of deleted?,code-security-and-roles.md
+When can attendance be recorded for an event?,code-backend-modules.md
+What happened in the development progress log in October 2026?,g2-timeline.md
+Which group's project setup failed during Activity 3 cross-group verification?,act3-progress-documentation.md
+What access-control roles did Group 2 design for Group 6 Car Rental in Activity 4?,act4-projects-setup-and-access-control-plans.md
+What did the Activity 5 query performance analysis find for Group 10 UniSync?,act5-query-performance-analysis.md
+What maintenance commands like VACUUM and ANALYZE were run in Activity 5?,act5-maintenance-performed.md
+What backup method was used for the other groups in Activity 6 and why?,act6-projects-and-backup-plans.md
+How was the accidental deletion recovered in the Activity 6 recovery simulation for Group 9?,act6-recovery-simulation.md
+What flaws did Group 2 find in Group 9 Batumbakal Gym during the midterm?,midterm-flaw-review-and-incident-design-group09.md
+What was the root cause of midterm incident 8 about schedule rows outside the event time?,midterm-incident-investigation-group06-incidents.md
+Were the midterm incident fixes implemented in the code?,g2-project-overview.md
+What is the order of the activities from Activity 2 to the final exam?,g2-timeline.md
+How do I run the Eventer backend and frontend?,code-architecture.md
