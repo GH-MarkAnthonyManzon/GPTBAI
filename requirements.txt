@@ -1,0 +1,9 @@
+ollama
+chromadb
+pypdf
+python-docx
+pandas
+openpyxl
+xlrd
+fastapi
+uvicorn

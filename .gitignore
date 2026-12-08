@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local vector index (rebuilt by ingest.py)
+chroma_db/
+
+# Private documents
+docs/
+
+# Secrets
+.env
+
+# For the React frontend later
+node_modules/
+dist/
