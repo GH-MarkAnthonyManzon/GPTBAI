@@ -3,6 +3,8 @@ import ollama
 from common import CHAT_MODEL, NUM_CTX, retrieve
 
 MAX_STEPS = 5
+NO_RESULTS = "No relevant results in the documents."
+DONT_KNOW = "I don't know. The documents don't cover that."
 SYSTEM = (
     "You are a research assistant with access to a private document index via the "
     "search_docs tool. For any question about the documents, call search_docs first. "
@@ -27,10 +29,10 @@ def search_docs(query: str, k: int = 6) -> str:
     """
     hits = retrieve(query, k=max(4, min(int(k), 10)))
     if not hits:
-        return "No results."
+        return NO_RESULTS
     return "\n\n".join(
         f"[{h['source']}:{h['chunk']}] (distance {h['distance']:.2f})\n{h['text']}" for h in hits
-    ) + "\n\nCite the sources above as [file:chunk]."
+    ) + "\n\nCite only passages that actually answer the question, as [file:chunk]."
 
 TOOLS = {"search_docs": search_docs}
 
@@ -52,6 +54,10 @@ def run_agent(messages: list[dict]) -> str:
                 # The model tried to answer without searching: discard it and force a search.
                 searched = True
                 context = search_docs(question, k=6)
+                if context == NO_RESULTS:
+                    # Nothing relevant: don't let the model answer from its own knowledge.
+                    messages.append({"role": "assistant", "content": DONT_KNOW})
+                    return DONT_KNOW
                 messages.append({
                     "role": "user",
                     "content": f"Context:\n{context}\n\nAnswer my previous question using ONLY this "

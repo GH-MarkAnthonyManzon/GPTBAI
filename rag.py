@@ -8,6 +8,8 @@ SYSTEM = (
 
 def ask(question: str) -> str:
     hits = retrieve(question, k=6)
+    if not hits:
+        return "I don't know. The documents don't cover that."
     context = "\n\n".join(f"[{h['source']}:{h['chunk']}]\n{h['text']}" for h in hits)
     resp = ollama.chat(
         model=CHAT_MODEL,
