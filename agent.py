@@ -22,12 +22,12 @@ def search_docs(query: str, k: int = 4) -> str:
     Returns:
         Matching passages, each labelled with its source file and chunk number.
     """
-    hits = retrieve(query, k=int(k))
+    hits = retrieve(query, k=max(4, min(int(k), 10)))
     if not hits:
         return "No results."
     return "\n\n".join(
         f"[{h['source']}:{h['chunk']}] (distance {h['distance']:.2f})\n{h['text']}" for h in hits
-    )
+    ) + "\n\nCite the sources above as [file:chunk]."
 
 TOOLS = {"search_docs": search_docs}
 

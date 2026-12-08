@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>GPTBAI</title>
+        <style>
+            :root {
+                --bg-primary: #070808;
+                --bg-sidebar: #0c0e0d;
+                --bg-surface: #121513;
+                --bg-elevated: #181c1a;
+                --accent-green: #14532d;
+                --accent-green-bright: #16a34a;
+                --accent-green-hover: #166534;
+                --accent-green-border: #1e3f2b;
+                --text-primary: #f4f4f5;
+                --text-secondary: #a1a1aa;
+                --text-muted: #71717a;
+                --border-subtle: #1f2421;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html,
+            body {
+                height: 100%;
+                background-color: var(--bg-primary);
+                color: var(--text-primary);
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+                -webkit-font-smoothing: antialiased;
+                overflow: hidden;
+            }
+
+            .layout {
+                display: flex;
+                height: 100vh;
+                width: 100vw;
+            }
+
+            /* Sidebar */
+            .sidebar {
+                width: 260px;
+                background-color: var(--bg-sidebar);
+                border-right: 1px solid var(--border-subtle);
+                display: flex;
+                flex-direction: column;
+                padding: 1rem;
+                transition: transform 0.2s ease;
+            }
+
+            .sidebar-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 1rem;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+            .brand-icon {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background-color: var(--accent-green-bright);
+                box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
+            }
+
+            .brand-name {
+                font-size: 1rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+            }
+
+            .new-chat-btn {
+                margin-top: 1rem;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background-color: var(--bg-surface);
+                color: var(--text-primary);
+                border: 1px solid var(--border-subtle);
+                border-radius: 8px;
+                padding: 0.65rem 0.85rem;
+                font-size: 0.85rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+
+            .new-chat-btn:hover {
+                background-color: var(--bg-elevated);
+                border-color: var(--accent-green-border);
+            }
+
+            .history-label {
+                margin-top: 1.5rem;
+                margin-bottom: 0.5rem;
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--text-muted);
+                padding-left: 0.25rem;
+            }
+
+            .session-list {
+                flex: 1;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .session-item {
+                padding: 0.55rem 0.75rem;
+                border-radius: 6px;
+                font-size: 0.83rem;
+                color: var(--text-secondary);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                cursor: pointer;
+                border: 1px solid transparent;
+            }
+
+            .session-item.active {
+                background-color: var(--bg-elevated);
+                color: var(--text-primary);
+                border-color: var(--accent-green-border);
+            }
+
+            .sidebar-footer {
+                padding-top: 0.85rem;
+                border-top: 1px solid var(--border-subtle);
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.2rem 0.55rem;
+                border-radius: 999px;
+                background-color: rgba(20, 83, 45, 0.25);
+                border: 1px solid var(--accent-green-border);
+                color: #4ade80;
+                font-size: 0.7rem;
+            }
+
+            /* Main Workspace */
+            .workspace {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+                position: relative;
+                background: radial-gradient(circle at top center, rgba(20, 83, 45, 0.08) 0%, transparent 55%);
+            }
+
+            .topbar {
+                height: 54px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 1.5rem;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .model-badge {
+                font-size: 0.82rem;
+                color: var(--text-secondary);
+                background-color: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                padding: 0.3rem 0.75rem;
+                border-radius: 6px;
+            }
+
+            .model-badge span {
+                color: #4ade80;
+                font-weight: 500;
+            }
+
+            /* Chat Container */
+            .chat-scroll {
+                flex: 1;
+                overflow-y: auto;
+                padding: 2rem 1.5rem 1.5rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .chat-scroll::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .chat-scroll::-webkit-scrollbar-thumb {
+                background: var(--border-subtle);
+                border-radius: 3px;
+            }
+
+            .chat-container {
+                width: 100%;
+                max-width: 760px;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            /* Empty Welcome State */
+            .welcome-screen {
+                margin: auto 0;
+                text-align: center;
+                padding: 3rem 1rem;
+            }
+
+            .welcome-title {
+                font-size: 1.75rem;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+                margin-bottom: 0.5rem;
+            }
+
+            .welcome-sub {
+                color: var(--text-muted);
+                font-size: 0.92rem;
+                margin-bottom: 2rem;
+            }
+
+            .starter-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+                gap: 0.75rem;
+                text-align: left;
+            }
+
+            .starter-card {
+                background-color: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                border-radius: 10px;
+                padding: 0.85rem 1rem;
+                font-size: 0.84rem;
+                color: var(--text-secondary);
+                cursor: pointer;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+
+            .starter-card:hover {
+                background-color: var(--bg-elevated);
+                border-color: var(--accent-green-border);
+                color: var(--text-primary);
+            }
+
+            /* Messages */
+            .msg-row {
+                display: flex;
+                gap: 0.9rem;
+                width: 100%;
+                animation: fadeIn 0.2s ease;
+            }
+
+            .msg-row.user {
+                justify-content: flex-end;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(4px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.72rem;
+                font-weight: 700;
+                flex-shrink: 0;
+                margin-top: 2px;
+            }
+
+            .avatar.ai {
+                background-color: var(--accent-green);
+                border: 1px solid var(--accent-green-border);
+                color: #ecfdf5;
+            }
+
+            .msg-content {
+                max-width: 85%;
+                font-size: 0.93rem;
+                line-height: 1.65;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+
+            .msg-row.user .msg-content {
+                background-color: var(--bg-elevated);
+                border: 1px solid var(--accent-green-border);
+                padding: 0.75rem 1.05rem;
+                border-radius: 14px;
+                border-bottom-right-radius: 4px;
+                color: var(--text-primary);
+            }
+
+            .msg-row.assistant .msg-content {
+                color: var(--text-primary);
+                padding-top: 0.15rem;
+            }
+
+            .msg-content.error {
+                color: #fca5a5;
+                background-color: rgba(127, 29, 29, 0.2);
+                border: 1px solid #450a0a;
+                padding: 0.75rem 1rem;
+                border-radius: 10px;
+            }
+
+            /* Live Progress Indicator Card */
+            .progress-card {
+                background-color: var(--bg-surface);
+                border: 1px solid var(--accent-green-border);
+                border-radius: 10px;
+                padding: 0.85rem 1rem;
+                width: 100%;
+                max-width: 440px;
+            }
+
+            .progress-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 0.6rem;
+                font-size: 0.8rem;
+                color: #4ade80;
+                font-weight: 500;
+            }
+
+            .spinner {
+                width: 14px;
+                height: 14px;
+                border: 2px solid rgba(74, 222, 128, 0.2);
+                border-top-color: #4ade80;
+                border-radius: 50%;
+                animation: spin 0.75s linear infinite;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .progress-bar-track {
+                height: 4px;
+                width: 100%;
+                background-color: var(--bg-elevated);
+                border-radius: 999px;
+                overflow: hidden;
+                margin-bottom: 0.75rem;
+            }
+
+            .progress-bar-fill {
+                height: 100%;
+                width: 15%;
+                background: linear-gradient(90deg, var(--accent-green), var(--accent-green-bright));
+                border-radius: 999px;
+                transition: width 0.45s ease;
+            }
+
+            .progress-steps {
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                font-size: 0.78rem;
+                color: var(--text-muted);
+            }
+
+            .step-item {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                transition: color 0.2s ease;
+            }
+
+            .step-item.active {
+                color: var(--text-primary);
+            }
+
+            .step-item.done {
+                color: #4ade80;
+            }
+
+            .step-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background-color: var(--border-subtle);
+            }
+
+            .step-item.active .step-dot {
+                background-color: #4ade80;
+                box-shadow: 0 0 6px #4ade80;
+            }
+
+            .step-item.done .step-dot {
+                background-color: #16a34a;
+            }
+
+            /* Input Area */
+            .composer-wrapper {
+                width: 100%;
+                padding: 0.75rem 1.5rem 1.25rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .composer {
+                width: 100%;
+                max-width: 760px;
+                background-color: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                border-radius: 14px;
+                padding: 0.65rem 0.75rem 0.65rem 1rem;
+                display: flex;
+                align-items: flex-end;
+                gap: 0.65rem;
+                transition:
+                    border-color 0.15s ease,
+                    box-shadow 0.15s ease;
+            }
+
+            .composer:focus-within {
+                border-color: var(--accent-green);
+                box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.25);
+            }
+
+            .composer textarea {
+                flex: 1;
+                background: transparent;
+                border: none;
+                color: var(--text-primary);
+                font-family: inherit;
+                font-size: 0.93rem;
+                line-height: 1.5;
+                resize: none;
+                max-height: 160px;
+                outline: none;
+                padding: 0.25rem 0;
+            }
+
+            .composer textarea::placeholder {
+                color: var(--text-muted);
+            }
+
+            .send-btn {
+                background-color: var(--accent-green);
+                color: #ecfdf5;
+                border: 1px solid var(--accent-green-border);
+                border-radius: 9px;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition:
+                    background-color 0.15s ease,
+                    opacity 0.15s ease;
+            }
+
+            .send-btn:hover:not(:disabled) {
+                background-color: var(--accent-green-hover);
+            }
+
+            .send-btn:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+
+            .footer-note {
+                margin-top: 0.55rem;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                text-align: center;
+            }
+
+            @media (max-width: 768px) {
+                .sidebar {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="layout">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="brand">
+                        <span class="brand-icon"></span>
+                        <span class="brand-name">GPTBAI</span>
+                    </div>
+                </div>
+
+                <button id="new-chat-btn" class="new-chat-btn" type="button">
+                    <span>+ New Session</span>
+                </button>
+
+                <div class="history-label">Current Session</div>
+                <div id="session-list" class="session-list">
+                    <div class="session-item active" id="active-session-label">Active Workspace</div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <span>Local RAG</span>
+                    <span class="status-pill">● Ollama Ready</span>
+                </div>
+            </aside>
+
+            <!-- Main Chat Area -->
+            <main class="workspace">
+                <header class="topbar">
+                    <div class="model-badge">
+                        Engine:
+                        <span>GPTBAI Agent</span>
+                    </div>
+                </header>
+
+                <div id="chat-scroll" class="chat-scroll">
+                    <div id="chat-container" class="chat-container">
+                        <!-- Welcome Screen -->
+                        <div id="welcome-screen" class="welcome-screen">
+                            <h1 class="welcome-title">What would you like to find?</h1>
+                            <p class="welcome-sub">Query your local PDF, Word, CSV, and Excel documents privately.</p>
+                            <div class="starter-grid">
+                                <div class="starter-card" data-prompt="What topics do my indexed documents cover?">Summarize what my indexed documents cover</div>
+                                <div class="starter-card" data-prompt="List the key figures or deadlines mentioned in the files.">Extract key figures, dates, or deadlines</div>
+                                <div class="starter-card" data-prompt="Search for any rules, policies, or requirements in the docs.">Find specific policies or requirements</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="composer-wrapper">
+                    <form id="chat-form" class="composer">
+                        <textarea id="user-input" rows="1" placeholder="Message GPTBAI..." required></textarea>
+                        <button id="send-btn" class="send-btn" type="submit" title="Send" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="footer-note">GPTBAI runs locally on your machine. Verify citations against source chunks.</div>
+                </div>
+            </main>
+        </div>
+
+        <script>
+            const API_URL = "/chat";
+            let sessionId = crypto.randomUUID();
+            let isGenerating = false;
+
+            const chatScroll = document.getElementById("chat-scroll");
+            const chatContainer = document.getElementById("chat-container");
+            const welcomeScreen = document.getElementById("welcome-screen");
+            const chatForm = document.getElementById("chat-form");
+            const userInput = document.getElementById("user-input");
+            const sendBtn = document.getElementById("send-btn");
+            const newChatBtn = document.getElementById("new-chat-btn");
+            const activeSessionLabel = document.getElementById("active-session-label");
+
+            // Auto-resize textarea
+            userInput.addEventListener("input", () => {
+                userInput.style.height = "auto";
+                userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+                sendBtn.disabled = isGenerating || !userInput.value.trim();
+            });
+
+            // Submit on Enter (Shift+Enter for newline)
+            userInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!sendBtn.disabled) {
+                        chatForm.dispatchEvent(new Event("submit"));
+                    }
+                }
+            });
+
+            // Starter prompt cards
+            document.querySelectorAll(".starter-card").forEach((card) => {
+                card.addEventListener("click", () => {
+                    userInput.value = card.getAttribute("data-prompt");
+                    userInput.dispatchEvent(new Event("input"));
+                    chatForm.dispatchEvent(new Event("submit"));
+                });
+            });
+
+            function scrollToBottom() {
+                chatScroll.scrollTop = chatScroll.scrollHeight;
+            }
+
+            function addMessage(role, text, isError = false) {
+                if (welcomeScreen) {
+                    welcomeScreen.style.display = "none";
+                }
+
+                const row = document.createElement("div");
+                row.className = `msg-row ${role}`;
+
+                if (role === "assistant") {
+                    const avatar = document.createElement("div");
+                    avatar.className = "avatar ai";
+                    avatar.textContent = "AI";
+                    row.appendChild(avatar);
+                }
+
+                const content = document.createElement("div");
+                content.className = `msg-content${isError ? " error" : ""}`;
+                content.textContent = text;
+
+                row.appendChild(content);
+                chatContainer.appendChild(row);
+                scrollToBottom();
+                return row;
+            }
+
+            function createProgressTracker() {
+                const row = document.createElement("div");
+                row.className = "msg-row assistant";
+
+                const avatar = document.createElement("div");
+                avatar.className = "avatar ai";
+                avatar.textContent = "AI";
+
+                const card = document.createElement("div");
+                card.className = "progress-card";
+                card.innerHTML = `
+        <div class="progress-header">
+          <span id="progress-status-text">Embedding query...</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="progress-timer" style="color:var(--text-muted);font-variant-numeric:tabular-nums;">0.0s</span>
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-steps">
+          <div class="step-item active" data-step="0"><span class="step-dot"></span>Embedding prompt & querying ChromaDB</div>
+          <div class="step-item" data-step="1"><span class="step-dot"></span>Retrieving top matching document chunks</div>
+          <div class="step-item" data-step="2"><span class="step-dot"></span>Synthesizing grounded response via Ollama</div>
+        </div>
+      `;
+
+                row.appendChild(avatar);
+                row.appendChild(card);
+                chatContainer.appendChild(row);
+                scrollToBottom();
+
+                const startTime = performance.now();
+                const statusText = card.querySelector("#progress-status-text");
+                const timerEl = card.querySelector("#progress-timer");
+                const barFill = card.querySelector("#progress-bar-fill");
+                const steps = card.querySelectorAll(".step-item");
+
+                const stages = [
+                    { at: 0, pct: "25%", label: "Embedding query..." },
+                    { at: 1200, pct: "58%", label: "Searching vector index..." },
+                    { at: 2800, pct: "85%", label: "Generating answer..." },
+                ];
+
+                let currentStage = 0;
+
+                const interval = setInterval(() => {
+                    const elapsed = performance.now() - startTime;
+                    timerEl.textContent = (elapsed / 1000).toFixed(1) + "s";
+
+                    if (currentStage + 1 < stages.length && elapsed >= stages[currentStage + 1].at) {
+                        steps[currentStage].classList.remove("active");
+                        steps[currentStage].classList.add("done");
+                        currentStage++;
+                        steps[currentStage].classList.add("active");
+                        barFill.style.width = stages[currentStage].pct;
+                        statusText.textContent = stages[currentStage].label;
+                    }
+                }, 100);
+
+                // Kick off initial bar width smoothly
+                requestAnimationFrame(() => {
+                    barFill.style.width = stages[0].pct;
+                });
+
+                return {
+                    finish() {
+                        clearInterval(interval);
+                        row.remove();
+                    },
+                };
+            }
+
+            chatForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const text = userInput.value.trim();
+                if (!text || isGenerating) return;
+
+                isGenerating = true;
+                userInput.value = "";
+                userInput.style.height = "auto";
+                sendBtn.disabled = true;
+
+                if (activeSessionLabel.textContent === "Active Workspace") {
+                    activeSessionLabel.textContent = text.slice(0, 32) + (text.length > 32 ? "..." : "");
+                }
+
+                addMessage("user", text);
+                const progress = createProgressTracker();
+
+                try {
+                    const res = await fetch(API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ session_id: sessionId, message: text }),
+                    });
+
+                    if (!res.ok) {
+                        throw new Error(`Server returned HTTP ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    progress.finish();
+                    addMessage("assistant", data.answer);
+                } catch (err) {
+                    progress.finish();
+                    addMessage("assistant", `Connection error: ${err.message}. Ensure uvicorn api:app --port 8000 is running.`, true);
+                } finally {
+                    isGenerating = false;
+                    sendBtn.disabled = !userInput.value.trim();
+                    userInput.focus();
+                }
+            });
+
+            newChatBtn.addEventListener("click", () => {
+                if (isGenerating) return;
+                sessionId = crypto.randomUUID();
+                activeSessionLabel.textContent = "Active Workspace";
+                chatContainer.innerHTML = "";
+                if (welcomeScreen) {
+                    welcomeScreen.style.display = "block";
+                    chatContainer.appendChild(welcomeScreen);
+                }
+            });
+        </script>
+    </body>
+</html>
