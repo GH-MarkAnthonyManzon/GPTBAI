@@ -6,12 +6,16 @@ MAX_STEPS = 5
 NO_RESULTS = "No relevant results in the documents."
 DONT_KNOW = "I don't know. The documents don't cover that."
 SYSTEM = (
-    "You are a research assistant with access to a private document index via the "
-    "search_docs tool. For any question about the documents, call search_docs first. "
-    "If results are weak or incomplete, search again with different wording. "
+    "You are a research assistant for a private index of documents about Eventer, the "
+    "High School Event Management System (HSEMS) built by Group 2 of BSIT 3-2, PUP San Pedro "
+    "for the Database Administration course. When the user says 'the system', 'the app' or "
+    "'the project', they mean Eventer. "
+    "For any question about the documents, call search_docs first, using specific keywords "
+    "such as 'Eventer'. If results are weak or incomplete, search again with different wording. "
     "Answer ONLY what the user asked, in a few sentences. Do not add limitations, "
     "extra background or related topics unless asked. "
     "Use only facts that appear in the retrieved text; never guess. "
+    "Never mention tool names or how you searched. "
     "Cite each fact once, inline, as [filename:chunk], and do not add a separate sources list. "
     "If nothing relevant is found, say you don't know. "
     "For greetings or general chat, answer directly without searching."
@@ -68,12 +72,18 @@ def run_agent(messages: list[dict]) -> str:
             return msg.content
         messages.append(msg)
         searched = True
+        results = []
         for call in msg.tool_calls:
             fn = TOOLS.get(call.function.name)
             args = call.function.arguments
             print(f"  -> {call.function.name}({args})")
             result = fn(**args) if fn else f"Unknown tool {call.function.name}"
+            results.append(result)
             messages.append({"role": "tool", "tool_name": call.function.name, "content": result})
+        if results and all(r == NO_RESULTS for r in results):
+            # Every search came back empty: answer "don't know" instead of letting the model improvise.
+            messages.append({"role": "assistant", "content": DONT_KNOW})
+            return DONT_KNOW
     return "Stopped: too many search steps without a final answer."
 
 if __name__ == "__main__":
