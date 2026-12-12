@@ -9,7 +9,7 @@ CHUNK_CHARS = 1000
 OVERLAP = 150
 BATCH = 32
 TABULAR = {".csv", ".xlsx", ".xls"}
-TEXT = {".pdf", ".md", ".txt", ".docx"}
+TEXT = {".pdf", ".md", ".txt", ".docx", ".sql"}
 
 def read_docx(path: Path) -> str:
     doc = Document(path)
@@ -28,7 +28,7 @@ def read_file(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 def chunk(text: str) -> list[str]:
-    text = " ".join(text.split()) # collapse whitespace
+    text = " ".join(text.split())  # collapse whitespace
     step = CHUNK_CHARS - OVERLAP
     pieces = (text[i : i + CHUNK_CHARS] for i in range(0, len(text), step))
     return [p for p in pieces if p.strip()]
@@ -36,11 +36,10 @@ def chunk(text: str) -> list[str]:
 def index_chunks(source: str, chunks: list[str]):
     for start in range(0, len(chunks), BATCH):
         batch = chunks[start : start + BATCH]
-        labelled = [f"[{source}] {c}" for c in batch]
         collection.upsert(
             ids=[f"{source}:{start + i}" for i in range(len(batch))],
-            documents=labelled,
-            embeddings=embed(labelled),
+            documents=batch,
+            embeddings=embed(batch),
             metadatas=[{"source": source, "chunk": start + i} for i in range(len(batch))],
         )
     print(f"{source}: {len(chunks)} chunks")

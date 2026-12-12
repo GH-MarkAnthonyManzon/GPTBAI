@@ -1,5 +1,7 @@
+# rag.py
 import ollama
 from common import CHAT_MODEL, NUM_CTX, retrieve
+
 SYSTEM = (
     "You answer questions using only the provided context. "
     "If the context does not contain the answer, say you don't know. "
@@ -7,9 +9,7 @@ SYSTEM = (
 )
 
 def ask(question: str) -> str:
-    hits = retrieve(question, k=6)
-    if not hits:
-        return "I don't know. The documents don't cover that."
+    hits = retrieve(question, k=4)
     context = "\n\n".join(f"[{h['source']}:{h['chunk']}]\n{h['text']}" for h in hits)
     resp = ollama.chat(
         model=CHAT_MODEL,
