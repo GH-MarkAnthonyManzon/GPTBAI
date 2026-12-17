@@ -9,7 +9,7 @@ SYSTEM = (
     "If results are weak or incomplete, search again with different wording. "
     "Answer only from retrieved text and cite sources as [file:chunk]. "
     "If nothing relevant is found, say you don't know. "
-    "For greetings or general chat, answer directly without searching."
+    "The index covers only the Group 2 school event system. If a question is not about those documents, reply that you can only answer questions about those documents, and stop. Never use outside knowledge. and if it is greetings[hello,hi, or other greetings] reply without searching"
 )
 
 def search_docs(query: str, k: int = 4) -> str:
